@@ -1,0 +1,40 @@
+name/neɪm/: Update/əpˈdeɪt/ Daily/ˈdeɪli/ Taiwan/ˌtaɪˈwɑːn/ Stock/stɑːk/ Stages/ˈsteɪdʒəz/
+
+on/ɑːn/:
+  schedule/ˈskedʒʊl/:
+    # 每週一至週五 14:05（台灣時間 UTC/ˌjuːˌtiːˈsiː/+8 = 06:05 UTC/ˌjuːˌtiːˈsiː/）自動執行一次
+    - cron/krɑːn/: '5 6 * * 1-5'
+  workflow/ˈwɝːkfloʊ/_dispatch/dɪˈspætʃ/:
+
+permissions/pɚˈmɪʃənz/:
+  contents/ˈkɑːntents/: write/raɪt/
+
+jobs/dʒɑːbz/:
+  update/əpˈdeɪt/:
+    runs/rʌnz/-on/ɑːn/: ubuntu/ˌuːˈbuːtuː/-latest/ˈleɪtəst/
+    steps/steps/:
+      - name/neɪm/: Checkout/ˈtʃekaʊt/ repository/riˈpɑːzətɔːri/
+        uses/ˈjuːzɪz/: actions/ˈækʃənz//checkout/ˈtʃekaʊt/@v4
+
+      - name/neɪm/: Set/set/ up Python/ˈpaɪθɑːn/
+        uses/ˈjuːzɪz/: actions/ˈækʃənz//setup/ˈsetʌp/-python/ˈpaɪθɑːn/@v5
+        with/wɪð/:
+          python/ˈpaɪθɑːn/-version/ˈvɝːʒən/: '3.11'
+
+      - name/neɪm/: Install/ɪnˈstɔːl/ dependencies/dɪˈpendənsiz/
+        run/rʌn/: pip/pɪp/ install/ɪnˈstɔːl/ --quiet/ˈkwaɪət/ yfinance
+
+      - name/neɪm/: Fetch/fetʃ/ latest/ˈleɪtəst/ 5 random/ˈrændəm/ intraday/ˌɪntrəˈdeɪ/ stock/stɑːk/ stages/ˈsteɪdʒəz/
+        run/rʌn/: python/ˈpaɪθɑːn/ scripts/skrɪpts//fetch/fetʃ/_daily/ˈdeɪli/.py
+
+      - name/neɪm/: Commit/kəˈmɪt/ updated/əpˈdeɪtɪd/ daily/ˈdeɪli/_stages/ˈsteɪdʒəz/.json
+        run/rʌn/: |
+          if/ɪf/ [ -n "$(git/ɡɪt/ status/ˈstætəs/ --porcelain/ˈpɔːrsələn/ data/ˈdeɪtə//daily/ˈdeɪli/_stages/ˈsteɪdʒəz/.json)" ]; then/ðen/
+            git/ɡɪt/ config/kənˈfɪɡ/ user/ˈjuːzɚ/.name/neɪm/ "github/ˈɡɪthəb/-actions/ˈækʃənz/[bot/bɔːt/]"
+            git/ɡɪt/ config/kənˈfɪɡ/ user/ˈjuːzɚ/.email/iˈmeɪl/ "41898282+github/ˈɡɪthəb/-actions/ˈækʃənz/[bot/bɔːt/]@users/ˈjuːzɚz/.noreply.github/ˈɡɪthəb/.com/kɑːm/"
+            git/ɡɪt/ add/æd/ data/ˈdeɪtə//daily/ˈdeɪli/_stages/ˈsteɪdʒəz/.json
+            git/ɡɪt/ commit/kəˈmɪt/ -m "chore/tʃɔːr/: update/əpˈdeɪt/ daily/ˈdeɪli/ random/ˈrændəm/ 5 Taiwan/ˌtaɪˈwɑːn/ stocks/stɑːks/"
+            git/ɡɪt/ push/pʊʃ/
+          else/els/
+            echo/ˈekoʊ/ "No/noʊ/ new/nuː/ trading/ˈtreɪdɪŋ/ day/deɪ/ data/ˈdeɪtə/ to/tə/ commit/kəˈmɪt/."
+          fi/faɪ/
