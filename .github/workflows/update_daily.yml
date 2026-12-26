@@ -1,40 +1,40 @@
-name/neɪm/: Update/əpˈdeɪt/ Daily/ˈdeɪli/ Taiwan/ˌtaɪˈwɑːn/ Stock/stɑːk/ Stages/ˈsteɪdʒəz/
+name: Update Daily Taiwan Stock Stages
 
-on/ɑːn/:
-  schedule/ˈskedʒʊl/:
-    # 每週一至週五 14:05（台灣時間 UTC/ˌjuːˌtiːˈsiː/+8 = 06:05 UTC/ˌjuːˌtiːˈsiː/）自動執行一次
-    - cron/krɑːn/: '5 6 * * 1-5'
-  workflow/ˈwɝːkfloʊ/_dispatch/dɪˈspætʃ/:
+on:
+  schedule:
+    # 每週一至週五 14:05（台灣時間 UTC+8 = 06:05 UTC）自動執行一次
+    - cron: '5 6 * * 1-5'
+  workflow_dispatch:
 
-permissions/pɚˈmɪʃənz/:
-  contents/ˈkɑːntents/: write/raɪt/
+permissions:
+  contents: write
 
-jobs/dʒɑːbz/:
-  update/əpˈdeɪt/:
-    runs/rʌnz/-on/ɑːn/: ubuntu/ˌuːˈbuːtuː/-latest/ˈleɪtəst/
-    steps/steps/:
-      - name/neɪm/: Checkout/ˈtʃekaʊt/ repository/riˈpɑːzətɔːri/
-        uses/ˈjuːzɪz/: actions/ˈækʃənz//checkout/ˈtʃekaʊt/@v4
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name/neɪm/: Set/set/ up Python/ˈpaɪθɑːn/
-        uses/ˈjuːzɪz/: actions/ˈækʃənz//setup/ˈsetʌp/-python/ˈpaɪθɑːn/@v5
-        with/wɪð/:
-          python/ˈpaɪθɑːn/-version/ˈvɝːʒən/: '3.11'
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
 
-      - name/neɪm/: Install/ɪnˈstɔːl/ dependencies/dɪˈpendənsiz/
-        run/rʌn/: pip/pɪp/ install/ɪnˈstɔːl/ --quiet/ˈkwaɪət/ yfinance
+      - name: Install dependencies
+        run: pip install --quiet yfinance requests beautifulsoup4
 
-      - name/neɪm/: Fetch/fetʃ/ latest/ˈleɪtəst/ 5 random/ˈrændəm/ intraday/ˌɪntrəˈdeɪ/ stock/stɑːk/ stages/ˈsteɪdʒəz/
-        run/rʌn/: python/ˈpaɪθɑːn/ scripts/skrɪpts//fetch/fetʃ/_daily/ˈdeɪli/.py
+      - name: Fetch latest 5 intraday stock stages
+        run: python scripts/fetch_daily.py
 
-      - name/neɪm/: Commit/kəˈmɪt/ updated/əpˈdeɪtɪd/ daily/ˈdeɪli/_stages/ˈsteɪdʒəz/.json
-        run/rʌn/: |
-          if/ɪf/ [ -n "$(git/ɡɪt/ status/ˈstætəs/ --porcelain/ˈpɔːrsələn/ data/ˈdeɪtə//daily/ˈdeɪli/_stages/ˈsteɪdʒəz/.json)" ]; then/ðen/
-            git/ɡɪt/ config/kənˈfɪɡ/ user/ˈjuːzɚ/.name/neɪm/ "github/ˈɡɪthəb/-actions/ˈækʃənz/[bot/bɔːt/]"
-            git/ɡɪt/ config/kənˈfɪɡ/ user/ˈjuːzɚ/.email/iˈmeɪl/ "41898282+github/ˈɡɪthəb/-actions/ˈækʃənz/[bot/bɔːt/]@users/ˈjuːzɚz/.noreply.github/ˈɡɪthəb/.com/kɑːm/"
-            git/ɡɪt/ add/æd/ data/ˈdeɪtə//daily/ˈdeɪli/_stages/ˈsteɪdʒəz/.json
-            git/ɡɪt/ commit/kəˈmɪt/ -m "chore/tʃɔːr/: update/əpˈdeɪt/ daily/ˈdeɪli/ random/ˈrændəm/ 5 Taiwan/ˌtaɪˈwɑːn/ stocks/stɑːks/"
-            git/ɡɪt/ push/pʊʃ/
-          else/els/
-            echo/ˈekoʊ/ "No/noʊ/ new/nuː/ trading/ˈtreɪdɪŋ/ day/deɪ/ data/ˈdeɪtə/ to/tə/ commit/kəˈmɪt/."
-          fi/faɪ/
+      - name: Commit updated daily_stages.json
+        run: |
+          if [ -n "$(git status --porcelain data/daily_stages.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/daily_stages.json
+            git commit -m "chore: update daily Taiwan stock stages"
+            git push
+          else
+            echo "No new trading day data to commit."
+          fi
